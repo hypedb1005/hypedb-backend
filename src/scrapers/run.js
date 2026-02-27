@@ -1,23 +1,38 @@
 require('dotenv').config({ path: require('path').join(__dirname, '../../.env') });
-const { scrapeReddit } = require('./reddit');
 const { scrapeTikTok } = require('./tiktok');
+const { scrapeAmazon } = require('./amazon');
+const { scrapeTrends } = require('./trends');
 
-async function runAll() {
+async function runAll(sources = ['tiktok', 'amazon', 'trends']) {
   console.log(`\n🔍 HYPE Scraper — ${new Date().toISOString()}`);
+  let total = 0;
 
-  console.log('\n📱 TikTok Creative Center...');
-  const tt = await scrapeTikTok();
-  console.log(`   Found ${tt} products`);
+  if (sources.includes('tiktok')) {
+    console.log('\n📱 TikTok Creative Center...');
+    const n = await scrapeTikTok();
+    console.log(`   ✓ ${n} products`);
+    total += n;
+  }
 
-  console.log('\n🟠 Reddit...');
-  const rd = await scrapeReddit();
-  console.log(`   Found ${rd} products`);
+  if (sources.includes('amazon')) {
+    console.log('\n🛒 Amazon Best Sellers...');
+    const n = await scrapeAmazon();
+    console.log(`   ✓ ${n} products`);
+    total += n;
+  }
 
-  console.log(`\n✅ Done. Total: ${tt + rd} products processed`);
+  if (sources.includes('trends')) {
+    console.log('\n📈 Google Trends...');
+    const n = await scrapeTrends();
+    console.log(`   ✓ ${n} products`);
+    total += n;
+  }
+
+  console.log(`\n✅ Done. ${total} products processed\n`);
   process.exit(0);
 }
 
-runAll().catch(err => {
-  console.error('Scraper failed:', err);
-  process.exit(1);
-});
+// Allow running individual scrapers: node run.js tiktok amazon
+const args = process.argv.slice(2);
+runAll(args.length ? args : ['tiktok', 'amazon', 'trends'])
+  .catch(err => { console.error('Fatal:', err); process.exit(1); });

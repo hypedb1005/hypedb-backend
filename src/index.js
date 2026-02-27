@@ -43,9 +43,11 @@ if (process.env.NODE_ENV === 'production') {
     console.log('⏰ Running hourly scraper...');
     try {
       const { scrapeTikTok } = require('./scrapers/tiktok');
-      const { scrapeReddit } = require('./scrapers/reddit');
+      const { scrapeAmazon } = require('./scrapers/amazon');
+      const { scrapeTrends } = require('./scrapers/trends');
       await scrapeTikTok();
-      await scrapeReddit();
+      await scrapeAmazon();
+      await scrapeTrends();
     } catch (err) {
       console.error('Cron scraper error:', err.message);
     }
